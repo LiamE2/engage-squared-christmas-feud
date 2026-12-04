@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Christmas Feud — Engage Squared</title>
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("scoutTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+  /* Christmas accents, layered on top of the base palette */
+  --xmas-red: #b11f4b;
+  --xmas-red-deep: #7a1433;
+  --xmas-green: #165b33;
+  --xmas-green-deep: #0e3f23;
+  --xmas-gold: #d4af37;
+  --xmas-gold-bright: #ffd966;
+  --xmas-snow: #ffffff;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-overlay: rgba(41, 41, 41, 0.88);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.12);
+  --xmas-red: #ff5d7e;
+  --xmas-red-deep: #b3334b;
+  --xmas-green: #2f8f5b;
+  --xmas-green-deep: #1d5c3a;
+  --xmas-gold: #ffd966;
+  --xmas-gold-bright: #ffe599;
+  --xmas-snow: #f3f3f3;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+  background: radial-gradient(ellipse at top, var(--xmas-green-deep) 0%, var(--cp-bg) 55%);
+  color: var(--cp-text);
+  overflow-x: hidden;
+}
+body { min-height: 100vh; position: relative; }
+
+#snowCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+#confettiCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 60;
+}
+
+.wrap {
+  position: relative;
+  z-index: 2;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 18px 16px 60px;
+}
+
+/* ---------- Header ---------- */
+.header {
+  text-align: center;
+  padding: 14px 10px 10px;
+  color: #fff;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: 0.95rem;
+  color: var(--xmas-gold-bright);
+  text-transform: uppercase;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.4);
+}
+.brand .hat { font-size: 1.2rem; transform: rotate(-12deg); display: inline-block; }
+h1.title {
+  margin: 6px 0 2px;
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  line-height: 1.05;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 3px 0 var(--xmas-red-deep), 0 8px 24px rgba(0,0,0,0.45);
+  letter-spacing: 0.02em;
+}
+.title .accent { color: var(--xmas-gold-bright); }
+.subtitle {
+  margin: 0 auto 6px;
+  max-width: 520px;
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.85);
+}
+.lights {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 6px 0 4px;
+  flex-wrap: wrap;
+}
+.lights span {
+  width: 10px; height: 10px; border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px 2px currentColor;
+  animation: twinkle 1.6s ease-in-out infinite;
+}
+.lights span:nth-child(1){color:#ff5d5d; animation-delay:0s;}
+.lights span:nth-child(2){color:var(--xmas-gold-bright); animation-delay:.2s;}
+.lights span:nth-child(3){color:#5dd67a; animation-delay:.4s;}
+.lights span:nth-child(4){color:#5db8ff; animation-delay:.6s;}
+.lights span:nth-child(5){color:#ff8fd0; animation-delay:.8s;}
+.lights span:nth-child(6){color:var(--xmas-gold-bright); animation-delay:1s;}
+.lights span:nth-child(7){color:#ff5d5d; animation-delay:1.2s;}
+@keyframes twinkle { 0%,100%{opacity:.35;} 50%{opacity:1;} }
+
+.topbar {
+  position: fixed;
+  top: 10px; right: 10px;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iconbtn {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  border: 2px solid var(--xmas-gold);
+  background: var(--cp-panel-strong);
+  color: var(--cp-text);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--cp-shadow);
+}
+.iconbtn:hover { background: var(--cp-accent-soft); }
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--cp-panel-strong);
+  border: 2px solid var(--xmas-gold);
+  border-radius: 999px;
+  padding: 6px 12px 6px 10px;
+  box-shadow: var(--cp-shadow);
+}
+.volume-control span { font-size: 1rem; }
+.volume-control input[type="range"] {
+  width: 80px;
+  accent-color: var(--xmas-red);
+  cursor: pointer;
+}
+
+/* ---------- Panels ---------- */
+.panel {
+  background: var(--cp-panel-strong);
+  border: 1px solid var(--cp-border);
+  border-radius: 16px;
+  box-shadow: 0 0 2px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.14);
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Scoreboard ---------- */
+.scoreboard {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+.teamcard {
+  background: linear-gradient(160deg, var(--cp-panel-strong), var(--cp-surface-soft));
+  border: 2px solid var(--xmas-gold);
+  border-radius: 16px;
+  padding: 12px 14px;
+  text-align: center;
+  box-shadow: var(--cp-shadow);
+  position: relative;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.teamcard.win-flash {
+  animation: winFlash 0.9s ease;
+}
+@keyframes winFlash {
+  0% { transform: scale(1); }
+  30% { transform: scale(1.08); box-shadow: 0 0 0 6px var(--xmas-gold-bright); }
+  100% { transform: scale(1); }
+}
+.teamcard input.teamname {
+  width: 100%;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  background: transparent;
+  color: var(--cp-text);
+  border-bottom: 2px dashed var(--cp-border-strong);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+.teamcard input.teamname:focus { outline: none; border-bottom-color: var(--xmas-red); }
+.teamscore {
+  font-size: clamp(2rem, 6vw, 2.6rem);
+  font-weight: 800;
+  color: var(--xmas-red);
+  line-height: 1;
+  margin-bottom: 8px;
+  font-variant-numeric: tabular-nums;
+}
+html[data-theme="dark"] .teamscore { color: var(--xmas-gold-bright); }
+.vs {
+  align-self: center;
+  font-weight: 800;
+  color: var(--xmas-gold-bright);
+  font-size: 1.1rem;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  padding: 0 4px;
+}
+
+/* ---------- Round controls ---------- */
+.roundbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  color: #fff;
+}
+.roundbar .roundlabel {
+  font-weight: 700;
+  background: var(--cp-panel-strong);
+  color: var(--cp-text);
+  border: 1px solid var(--xmas-gold);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+.roundbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+button.pill {
+  border: none;
+  border-radius: 999px;
+  padding: 8px 16px;
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-strong);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.14);
+}
+button.pill:hover { background: var(--cp-accent-soft); }
+button.pill:disabled { opacity: 0.45; cursor: not-allowed; }
+button.pill.primary { background: var(--xmas-red); color: #fff; border-color: var(--xmas-red-deep); }
+button.pill.primary:hover { background: var(--xmas-red-deep); }
+button.pill.green { background: var(--xmas-green); color: #fff; border-color: var(--xmas-green-deep); }
+button.pill.green:hover { background: var(--xmas-green-deep); }
+button.pill.gold { background: var(--xmas-gold); color: #241c00; border-color: #a9872a; }
+
+/* ---------- Question banner ---------- */
+.question-banner-wrap {
+  position: relative;
+  margin-bottom: 16px;
+}
+.question-banner {
+  background: linear-gradient(135deg, var(--xmas-red), var(--xmas-red-deep));
+  color: #fff;
+  border-radius: 16px;
+  padding: 18px 20px;
+  text-align: center;
+  font-size: clamp(1.05rem, 3vw, 1.4rem);
+  font-weight: 700;
+  box-shadow: var(--cp-shadow);
+  border: 3px solid var(--xmas-gold);
+  position: relative;
+  min-height: 1.6em;
+}
+.question-banner .deco { position: absolute; font-size: 1.6rem; top: 50%; transform: translateY(-50%); opacity: 0.9; }
+.question-banner .deco.left { left: 14px; }
+.question-banner .deco.right { right: 14px; }
+.question-reveal-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  background: rgba(20, 10, 14, 0.78);
+  backdrop-filter: blur(2px);
+}
+.question-reveal-overlay.hidden { display: none; }
+.question-reveal-overlay button {
+  font-size: 1.05rem;
+  padding: 12px 26px;
+}
+
+/* ---------- Board ---------- */
+.board { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.board.locked .card { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+.card {
+  position: relative;
+  height: 58px;
+  perspective: 800px;
+  cursor: pointer;
+}
+.card-inner {
+  position: relative;
+  width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(.2,.9,.3,1.2);
+  border-radius: 10px;
+}
+.card.revealed .card-inner { transform: rotateX(180deg); }
+.card-face {
+  position: absolute; inset: 0;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  backface-visibility: hidden;
+  padding: 0 16px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.25);
+}
+.card-front {
+  background:
+    repeating-linear-gradient(135deg, var(--xmas-red) 0 18px, var(--xmas-red-deep) 18px 36px);
+  border: 2px solid var(--xmas-gold);
+  justify-content: space-between;
+}
+.card-front .num {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--xmas-gold-bright);
+  color: #241c00;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  box-shadow: inset 0 0 0 2px #fff6;
+}
+.card-front .hint { color: #fff; font-weight: 700; opacity: 0.85; font-size: 0.95rem; }
+.card-back {
+  background: var(--xmas-snow);
+  color: #1a1a1a;
+  transform: rotateX(180deg);
+  justify-content: space-between;
+  border: 2px solid var(--xmas-green);
+}
+.card-back .answer-text { font-weight: 700; font-size: 1rem; }
+.card-back .points {
+  min-width: 40px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--xmas-green);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  padding: 0 8px;
+}
+
+/* ---------- Who's playing + strikes (moved to top) ---------- */
+.control-bar {
+  margin-bottom: 14px;
+  border-radius: 16px;
+  transition: box-shadow 0.3s ease;
+}
+.control-bar.needs-pick {
+  animation: needsPickPulse 1s ease-in-out infinite;
+  box-shadow: 0 0 0 3px var(--xmas-gold-bright);
+}
+@keyframes needsPickPulse {
+  0%, 100% { box-shadow: 0 0 0 3px var(--xmas-gold-bright), 0 0 10px 2px var(--xmas-gold-bright); }
+  50% { box-shadow: 0 0 0 5px var(--xmas-red), 0 0 22px 8px var(--xmas-red); }
+}
+.control-label {
+  text-align: center;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--cp-text-muted);
+  margin-bottom: 8px;
+  font-weight: 700;
+  transition: color 0.2s ease;
+}
+.control-bar.needs-pick .control-label {
+  color: var(--xmas-red);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+html[data-theme="dark"] .control-bar.needs-pick .control-label { color: var(--xmas-gold-bright); }
+.control-bar.needs-pick .control-btn:not(:disabled) {
+  animation: needsPickBtn 1s ease-in-out infinite;
+}
+@keyframes needsPickBtn {
+  0%, 100% { box-shadow: 0 0 0 2px var(--xmas-gold-bright) inset; }
+  50% { box-shadow: 0 0 0 2px var(--xmas-red) inset; }
+}
+.control-teams {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.control-btn {
+  flex: 1 1 0;
+  min-width: 140px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 2px solid var(--cp-border-strong);
+  background: var(--cp-surface-soft);
+  color: var(--cp-text);
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: flex-grow 0.3s ease, opacity 0.3s ease, transform 0.3s ease, background 0.3s ease;
+}
+.control-btn.active {
+  flex-grow: 3;
+  border-color: var(--xmas-gold);
+  background: linear-gradient(135deg, var(--xmas-green), var(--xmas-green-deep));
+  color: #fff;
+  box-shadow: 0 0 0 3px var(--xmas-gold-bright) inset, var(--cp-shadow);
+  font-size: 1.2rem;
+  padding: 18px;
+}
+.control-btn.inactive {
+  flex-grow: 0.5;
+  min-width: 100px;
+  opacity: 0.55;
+  transform: scale(0.92);
+  font-size: 0.85rem;
+}
+.strikes-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.strikes-wrap.show { display: flex; animation: roundPop 0.3s ease; }
+.strikes { display: flex; gap: 8px; }
+.strike-box {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  border: 2px solid var(--cp-border-strong);
+  background: var(--cp-surface-soft);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 900;
+  color: transparent;
+}
+.strike-box.hit {
+  color: #fff;
+  background: var(--xmas-red);
+  border-color: var(--xmas-red-deep);
+  animation: strikeShake 0.5s ease;
+}
+@keyframes strikeShake {
+  0%,100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) rotate(-4deg); }
+  40% { transform: translateX(6px) rotate(4deg); }
+  60% { transform: translateX(-4px) rotate(-2deg); }
+  80% { transform: translateX(4px) rotate(2deg); }
+}
+.strike-actions { display: flex; gap: 6px; }
+
+.steal-banner {
+  text-align: center;
+  font-weight: 800;
+  color: var(--xmas-red);
+  background: var(--xmas-gold-bright);
+  border-radius: 10px;
+  padding: 8px;
+  margin-bottom: 10px;
+  display: none;
+  letter-spacing: 0.05em;
+}
+.steal-banner.show { display: block; animation: winFlash 0.8s ease; }
+
+/* ---------- Round transition / toasts / flash ---------- */
+@keyframes roundPop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.round-pop { animation: roundPop 0.45s ease; }
+
+.game-toast {
+  position: fixed;
+  top: 16%;
+  left: 50%;
+  transform: translate(-50%, -16px);
+  background: var(--xmas-gold-bright);
+  color: #241c00;
+  font-weight: 800;
+  font-size: 1.05rem;
+  padding: 12px 22px;
+  border-radius: 14px;
+  box-shadow: var(--cp-shadow);
+  z-index: 80;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
+  text-align: center;
+  max-width: 90vw;
+}
+.game-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.game-toast.steal { background: var(--xmas-red); color: #fff; }
+
+.screen-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  background: var(--xmas-gold-bright);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.screen-flash.steal { background: var(--xmas-red); }
+.screen-flash.go { opacity: 0.35; }
+
+/* ---------- Start overlay ---------- */
+#startOverlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: radial-gradient(circle at 50% 20%, var(--xmas-green) 0%, var(--xmas-green-deep) 60%, #081d12 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; color: #fff; padding: 20px;
+}
+#startOverlay h2 {
+  font-size: clamp(1.8rem, 7vw, 3.4rem);
+  margin: 10px 0 0;
+  text-shadow: 0 3px 0 var(--xmas-red-deep), 0 10px 30px rgba(0,0,0,.5);
+}
+#startOverlay .sub { color: var(--xmas-gold-bright); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+#startOverlay .big-emoji { font-size: 3.4rem; }
+#startOverlay button {
+  margin-top: 26px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 3px solid var(--xmas-gold-bright);
+  background: var(--xmas-red);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0,0,0,.4);
+}
+#startOverlay button:hover { background: var(--xmas-red-deep); }
+#startOverlay .hint { margin-top: 14px; font-size: 0.8rem; color: rgba(255,255,255,0.7); }
+
+/* ---------- Prep / rules overlay ---------- */
+#prepOverlay {
+  position: fixed; inset: 0; z-index: 99;
+  background: radial-gradient(circle at 50% 10%, var(--xmas-red) 0%, var(--xmas-red-deep) 55%, #2a0a16 100%);
+  display: none;
+  align-items: center; justify-content: center;
+  padding: 24px;
+  overflow-y: auto;
+}
+#prepOverlay.show { display: flex; }
+.prep-card {
+  background: var(--cp-panel-strong);
+  border: 3px solid var(--xmas-gold);
+  border-radius: 20px;
+  max-width: 640px;
+  width: 100%;
+  padding: 26px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  color: var(--cp-text);
+  text-align: center;
+}
+.prep-card h2 {
+  margin-top: 0;
+  font-size: clamp(1.5rem, 5vw, 2.1rem);
+  color: var(--xmas-red);
+}
+html[data-theme="dark"] .prep-card h2 { color: var(--xmas-gold-bright); }
+.prep-steps { display: flex; flex-direction: column; gap: 14px; margin: 20px 0; text-align: left; }
+.prep-step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--cp-surface-soft);
+  border: 1px solid var(--cp-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.prep-num {
+  flex: none;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--xmas-red);
+  color: #fff;
+  font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.prep-step b { color: var(--xmas-red); }
+html[data-theme="dark"] .prep-step b { color: var(--xmas-gold-bright); }
+.prep-step div:last-child { font-size: 0.9rem; line-height: 1.4; }
+.prep-team-names {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.prep-name-input {
+  flex: 1;
+  min-width: 140px;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 2px solid var(--xmas-green);
+  background: var(--cp-surface);
+  color: var(--cp-text);
+  text-align: center;
+}
+.prep-name-input:focus { outline: none; border-color: var(--xmas-red); }
+.prep-vs { font-weight: 800; color: var(--cp-text-muted); text-transform: uppercase; font-size: 0.8rem; }
+#prepReadyBtn {
+  font-size: 1.1rem;
+  font-weight: 800;
+  padding: 14px 30px;
+  border-radius: 999px;
+  border: 3px solid var(--xmas-gold);
+  background: var(--xmas-green);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0,0,0,.3);
+}
+#prepReadyBtn:hover { background: var(--xmas-green-deep); }
+
+/* ---------- Modal ---------- */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: none; align-items: center; justify-content: center; z-index: 90; padding: 16px;
+}
+.modal-backdrop.show { display: flex; }
+.modal {
+  background: var(--cp-surface); border-radius: 16px; border: 1px solid var(--cp-border);
+  max-width: 640px; width: 100%; max-height: 85vh; overflow: auto; padding: 18px;
+  box-shadow: var(--cp-shadow);
+}
+.modal h3 { margin-top: 0; }
+.modal textarea {
+  width: 100%; min-height: 320px; font-family: Consolas, "Courier New", Courier, monospace;
+  font-size: 0.8rem; border: 1px solid var(--cp-border); border-radius: 8px; padding: 10px;
+  background: var(--cp-surface-soft); color: var(--cp-text); resize: vertical;
+}
+.modal .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.modal .note { font-size: 0.78rem; color: var(--cp-text-muted); margin-bottom: 8px; }
+
+footer.credit {
+  text-align: center; color: rgba(255,255,255,0.75); font-size: 0.75rem; margin-top: 10px;
+}
+
+/* ---------- Flying Christmas surprises (full composite animations) ----------
+   Sized up significantly so they read clearly on a projector screen from
+   across a room. */
+.critter-wrap {
+  position: fixed;
+  z-index: 56;
+  pointer-events: none;
+  will-change: transform;
+}
+.critter-bob {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  animation: critterBob 1s ease-in-out infinite;
+}
+.critter-body {
+  font-size: 7rem;
+  line-height: 1;
+  display: inline-block;
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+}
+.critter-body.spin { animation: critterSpin 1s linear infinite; }
+.critter-body.flip { transform: scaleX(-1); }
+@keyframes critterBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-18px) rotate(3deg); }
+}
+@keyframes critterSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.critter-speech {
+  background: #fff;
+  color: #241c00;
+  font-size: 1.6rem;
+  font-weight: 800;
+  padding: 10px 22px;
+  border-radius: 20px;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+  border: 3px solid var(--xmas-gold);
+}
+.critter-particle {
+  position: fixed;
+  z-index: 54;
+  pointer-events: none;
+  font-size: 2rem;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 560px) {
+  .scoreboard { grid-template-columns: 1fr; }
+  .vs { order: -1; }
+  .control-teams { flex-direction: column; }
+  .strikes { justify-content: center; }
+}
+</style>
+</head>
+<body>
+<canvas id="snowCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="topbar">
+  <div class="volume-control">
+    <span id="muteBtn" title="Mute/unmute sound" style="cursor:pointer;">🔊</span>
+    <input type="range" id="volumeSlider" min="0" max="100" value="80" title="Volume" />
+  </div>
+  <button class="iconbtn" id="helpBtn" title="How to play">❓</button>
+  <button class="iconbtn" id="restartBtn" title="Return to start screen">↺</button>
+</div>
+
+<div id="startOverlay">
+  <div class="big-emoji">🎄🦌🎁</div>
+  <div class="sub">Engage Squared presents</div>
+  <h2>Christmas <span style="color:#fff">Feud</span></h2>
+  <div class="sub" style="color:#fff; font-weight:400; letter-spacing:normal; max-width:420px;">
+    A festive office-party spin on the classic survey showdown. Gather two teams, grab a host, and let the sleigh bells ring!
+  </div>
+  <button id="startBtn">🔔 Start the Party</button>
+  <div class="hint">Click to enable music &amp; sound effects</div>
+</div>
+
+<div id="prepOverlay">
+  <div class="prep-card">
+    <h2>🎄 Let's Get Set Up!</h2>
+    <div class="prep-steps">
+      <div class="prep-step">
+        <div class="prep-num">1</div>
+        <div><b>Split into two teams.</b><br/>Any size works — pick your team names below.</div>
+      </div>
+      <div class="prep-step">
+        <div class="prep-num">2</div>
+        <div><b>Pick one host.</b><br/>The host first clicks <b>🔔 Reveal Question</b>, reads it out loud, then controls this screen as the team guesses. Everyone else just shouts out guesses!</div>
+      </div>
+      <div class="prep-step">
+        <div class="prep-num">3</div>
+        <div><b>The rules, simply:</b><br/>One team guesses answers to a survey question. Guess wrong 3 times (❌❌❌) and it flips to the other team for ONE shot to "steal" all the points.</div>
+      </div>
+      <div class="prep-step">
+        <div class="prep-num">4</div>
+        <div><b>Scoring is automatic:</b><br/>Tap an answer tile to flip it. Clear the whole board without 3 strikes and the points bank straight to that team. If it flips to a steal: guess right and the stealing team takes the lot; guess wrong and the points go back to the first team. Most points after 15 questions wins!</div>
+      </div>
+      <div class="prep-step">
+        <div class="prep-num">5</div>
+        <div>
+          <b>Choose your team names:</b><br/>
+          <div class="prep-team-names">
+            <input type="text" id="prepTeam0Name" class="prep-name-input" maxlength="24" value="Team Tinsel" placeholder="Team 1 name" />
+            <span class="prep-vs">vs</span>
+            <input type="text" id="prepTeam1Name" class="prep-name-input" maxlength="24" value="Team Holly" placeholder="Team 2 name" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <button id="prepReadyBtn">🎉 We're Ready — Let's Play!</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="header">
+    <div class="lights"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="brand"><span class="hat">🎅</span> Engage Squared</div>
+    <h1 class="title">Christmas <span class="accent">Feud</span></h1>
+    <p class="subtitle">Survey says... 🎅 Reveal the question, flip answers, and watch the points bank automatically for the merriest team.</p>
+  </div>
+
+  <div class="scoreboard">
+    <div class="teamcard" id="team0Card">
+      <input class="teamname" id="team0Name" maxlength="24" value="Team Tinsel" />
+      <div class="teamscore" id="team0Score">0</div>
+    </div>
+    <div class="vs">🎄<br/>VS</div>
+    <div class="teamcard" id="team1Card">
+      <input class="teamname" id="team1Name" maxlength="24" value="Team Holly" />
+      <div class="teamscore" id="team1Score">0</div>
+    </div>
+  </div>
+
+  <div class="roundbar">
+    <span class="roundlabel" id="roundLabel">Round 1 of 15</span>
+    <div class="roundbtns">
+      <button class="pill" id="prevBtn">⬅ Prev</button>
+      <button class="pill" id="revealAllBtn">👀 Reveal All</button>
+      <button class="pill primary" id="nextBtn">Next Question ➡</button>
+    </div>
+  </div>
+
+  <div class="control-bar panel">
+    <div class="control-label">Who's playing this round? Tap a team to give them control.</div>
+    <div class="control-teams" id="controlTeams">
+      <button class="control-btn" id="controlBtn0" data-control="0">🎙️ <span id="controlName0">Team Tinsel</span></button>
+      <div class="strikes-wrap" id="strikesWrap">
+        <div class="strikes" id="strikesContainer"></div>
+        <div class="strike-actions">
+          <button class="pill primary" id="strikeBtn">❌ Wrong Answer</button>
+          <button class="pill" id="clearStrikesBtn">Clear</button>
+        </div>
+      </div>
+      <button class="control-btn" id="controlBtn1" data-control="1">🎙️ <span id="controlName1">Team Holly</span></button>
+    </div>
+  </div>
+
+  <div class="question-banner-wrap">
+    <div class="question-banner">
+      <span class="deco left">🔔</span>
+      <span id="questionText">Loading...</span>
+      <span class="deco right">🔔</span>
+    </div>
+    <div class="question-reveal-overlay" id="questionRevealOverlay">
+      <button class="pill primary" id="revealQuestionBtn">🔔 Reveal Question</button>
+    </div>
+  </div>
+
+  <div class="steal-banner" id="stealBanner">🚨 THREE STRIKES — OTHER TEAM CAN STEAL! 🚨</div>
+
+  <div class="board" id="board"></div>
+</div>
+
+<div class="modal-backdrop" id="editBackdrop">
+  <div class="modal">
+    <h3>✏️ Edit Questions &amp; Points</h3>
+    <div class="note">The 15 questions are final — the answers/points below are RANDOM PLACEHOLDERS (each round's points sum to 100, like real survey %). Paste the real survey results here when ready — an array of <code>{ question, answers: [{ text, points }] }</code> — then Save. Export/Import let you move a set between sessions.</div>
+    <textarea id="jsonArea" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="pill primary" id="saveJsonBtn">💾 Save</button>
+      <button class="pill" id="exportJsonBtn">⬇ Export</button>
+      <button class="pill" id="importJsonBtn">⬆ Import</button>
+      <input type="file" id="importFile" accept="application/json" style="display:none" />
+      <button class="pill" id="resetDefaultBtn">Reset to Placeholder Set</button>
+      <button class="pill" id="closeEditBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="helpBackdrop">
+  <div class="modal">
+    <h3>🎅 How to Host</h3>
+    <ol>
+      <li>Before the game starts, choose your team names on the setup screen (or rename them anytime on the scoreboard).</li>
+      <li>Each round, click <b>🔔 Reveal Question</b> to show the question, then read it aloud.</li>
+      <li>Tap a team's name in the "Who's playing" bar to give them control — that's when the ❌ strike box(es) appear.</li>
+      <li>Click a board tile to flip it and reveal the answer + points.</li>
+      <li>Wrong guess? Click <b>❌ Wrong Answer</b>. After 3 strikes, control automatically flips to the other team for one single steal attempt (one ❌ box).</li>
+      <li>Scoring is automatic: clear the board with no 3rd strike and the points bank to that team instantly. During a steal: flip a tile (correct) and the stealing team takes everything; click ❌ (incorrect) and the points go back to the original team.</li>
+      <li><b>👀 Reveal All</b> only unlocks once the round is resolved — use it to show the rest of the board for discussion; it never earns extra points.</li>
+      <li>Click <b>Next Question ➡</b> to move to the next round. Scores and progress auto-save in this browser.</li>
+      <li>Background music (a slow Jingle Bells) only plays on this start/rules screen — it stops the moment you click "We're Ready", so the actual game is music-free. Use the volume slider next to 🔊 to set the level for the room.</li>
+      <li>Keep an eye (and ear) out — every so often a big reindeer sleigh, Santa (ho ho ho!), shooting star, or other festive surprise flies right across the screen between opposite sides, sized to read clearly from across the room.</li>
+      <li>Use <b>✏️ Edit Questions</b> to drop in the real survey results whenever they're ready.</li>
+    </ol>
+    <div class="row"><button class="pill primary" id="closeHelpBtn">Got it!</button></div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+
+/* ============================================================
+   QUESTION DATA — these are the real 15 survey questions.
+   Answers & points below are RANDOM PLACEHOLDERS (each round
+   sums to 100, like real survey %) — replace via ✏️ Edit
+   Questions (or hand the real survey results to your assistant)
+   once they're in.
+   ============================================================ */
+const DEFAULT_QUESTIONS = [
+  {
+    question: "Name a New Year's resolution people give up on first.",
+    answers: [
+      { text: "Hit the gym", points: 34 },
+      { text: "Eat healthier", points: 26 },
+      { text: "Drink less alcohol", points: 16 },
+      { text: "Save more money", points: 12 },
+      { text: "Quit a bad habit", points: 7 },
+      { text: "Read more books", points: 5 },
+    ],
+  },
+  {
+    question: "Name something you'd grab first in a house fire.",
+    answers: [
+      { text: "Phone", points: 32 },
+      { text: "Pets", points: 24 },
+      { text: "Family photos", points: 20 },
+      { text: "Passport / important documents", points: 12 },
+      { text: "Laptop", points: 7 },
+      { text: "Wallet and keys", points: 5 },
+    ],
+  },
+  {
+    question: "Name something Santa would get fired for.",
+    answers: [
+      { text: "Skipping the naughty houses", points: 28 },
+      { text: "Eating all the cookies before delivery", points: 24 },
+      { text: "Crashing the sleigh", points: 18 },
+      { text: "Leaving coal for everyone", points: 14 },
+      { text: "Falling asleep on the roof", points: 10 },
+      { text: "Posting the Nice List online", points: 6 },
+    ],
+  },
+  {
+    question: "Name a Christmas movie people rewatch every year",
+    answers: [
+      { text: "Home Alone", points: 30 },
+      { text: "Love Actually", points: 22 },
+      { text: "The Grinch", points: 18 },
+      { text: "Die Hard (yes, it counts)", points: 15 },
+      { text: "Elf", points: 10 },
+      { text: "The Polar Express", points: 5 },
+    ],
+  },
+  {
+    question: "Name something people do during a meeting when their camera is off.",
+    answers: [
+      { text: "Eat breakfast or lunch", points: 30 },
+      { text: "Go back to sleep", points: 22 },
+      { text: "Still in their pyjamas", points: 18 },
+      { text: "Household chores", points: 14 },
+      { text: "Scroll on their phone", points: 10 },
+      { text: "Walk the dog", points: 6 },
+    ],
+  },
+  {
+    question: "Name an excuse for being late to a meeting.",
+    answers: [
+      { text: "Previous meeting ran over", points: 32 },
+      { text: "Technical issues / couldn't log in", points: 24 },
+      { text: "Traffic", points: 18 },
+      { text: "Totally forgot about it", points: 14 },
+      { text: "Internet dropped out", points: 7 },
+      { text: "Kid or pet emergency", points: 5 },
+    ],
+  },
+  {
+    question: "Name something you'd hate your boss to see on your screen.",
+    answers: [
+      { text: "Online shopping", points: 30 },
+      { text: "A job search site", points: 25 },
+      { text: "Social media", points: 18 },
+      { text: "Messaging a friend about the boss", points: 14 },
+      { text: "A game", points: 8 },
+      { text: "Fantasy footy / sports scores", points: 5 },
+    ],
+  },
+  {
+    question: "Name a sign that it's probably time to go home",
+    answers: [
+      { text: "Constantly checking the clock", points: 30 },
+      { text: "Yawning nonstop", points: 22 },
+      { text: "You've told the same story twice", points: 18 },
+      { text: "Running out of snacks/drinks", points: 14 },
+      { text: "People start leaving", points: 10 },
+      { text: "Someone suggests karaoke", points: 6 },
+    ],
+  },
+  {
+    question: "Name an excuse people use for not turning their camera on.",
+    answers: [
+      { text: "Bad internet connection", points: 32 },
+      { text: "Not camera ready / rough looking", points: 24 },
+      { text: "Working from bed", points: 18 },
+      { text: "Camera is broken", points: 14 },
+      { text: "Eating lunch", points: 7 },
+      { text: "Kids or pets in the background", points: 5 },
+    ],
+  },
+  {
+    question: "Name something you're likely to regret the morning after a work retreat",
+    answers: [
+      { text: "That extra drink", points: 30 },
+      { text: "The karaoke performance", points: 24 },
+      { text: "Oversharing with a colleague", points: 18 },
+      { text: "Dancing on the table", points: 14 },
+      { text: "Embarrassing photos", points: 9 },
+      { text: "Something said to the boss", points: 5 },
+    ],
+  },
+  {
+    question: "Name something people do when they're supposed to be working from home.",
+    answers: [
+      { text: "Household chores", points: 30 },
+      { text: "Take a nap", points: 24 },
+      { text: "Watch Netflix / TV", points: 18 },
+      { text: "Run errands", points: 14 },
+      { text: "Online shopping", points: 9 },
+      { text: "Day drinking", points: 5 },
+    ],
+  },
+  {
+    question: "Name something you would do if you won $10 million tomorrow.",
+    answers: [
+      { text: "Buy a house", points: 30 },
+      { text: "Quit your job", points: 24 },
+      { text: "Travel the world", points: 18 },
+      { text: "Pay off all debt", points: 14 },
+      { text: "Buy a new car", points: 9 },
+      { text: "Share it with family", points: 5 },
+    ],
+  },
+  {
+    question: "Name something people lie about being good at.",
+    answers: [
+      { text: "Cooking", points: 28 },
+      { text: "Singing", points: 22 },
+      { text: "Dancing", points: 18 },
+      { text: "Driving", points: 14 },
+      { text: "Golf", points: 10 },
+      { text: "Flirting", points: 8 },
+    ],
+  },
+  {
+    question: "Name something people pretend to enjoy at a Christmas party.",
+    answers: [
+      { text: "Secret Santa gifts", points: 28 },
+      { text: "Small talk with people you barely know", points: 22 },
+      { text: "Christmas carols / karaoke", points: 18 },
+      { text: "The boss's jokes", points: 14 },
+      { text: "Fruit cake", points: 10 },
+      { text: "Party games", points: 8 },
+    ],
+  },
+  {
+    question: "Name the worst possible thing to hear from your Uber driver.",
+    answers: [
+      { text: "\"My phone's about to die\"", points: 30 },
+      { text: "\"I'm new to this app\"", points: 24 },
+      { text: "\"Do you mind driving?\"", points: 18 },
+      { text: "\"I haven't slept in 20 hours\"", points: 14 },
+      { text: "\"My car's making a weird noise\"", points: 9 },
+      { text: "\"Is it okay if my mate jumps in?\"", points: 5 },
+    ],
+  },
+];
+
+const STORAGE_KEY = "xmasFeudState_engageSquared_v4";
+
+/* ---------------- State ---------------- */
+let state = {
+  questions: JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)),
+  roundIndex: 0,
+  revealed: [],
+  strikes: 0,
+  pot: 0,
+  teams: [
+    { name: "Team Tinsel", score: 0 },
+    { name: "Team Holly", score: 0 },
+  ],
+  muted: false,
+  volume: 0.8,
+  playing: 0,
+  controlChosen: false,
+  needsControlPick: false,
+  stealMode: false,
+  resolved: false,
+  questionRevealed: false,
+};
+
+// Set to true once the host leaves the prep/rules screen and gameplay begins.
+// Background music only plays before this point.
+let gameStarted = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved && Array.isArray(saved.questions) && saved.questions.length) {
+      state = Object.assign(state, saved);
+      if (state.roundIndex >= state.questions.length) state.roundIndex = 0;
+      if (!Array.isArray(state.revealed) || state.revealed.length !== state.questions[state.roundIndex].answers.length) {
+        state.revealed = state.questions[state.roundIndex].answers.map(() => false);
+      }
+      if (state.playing !== 0 && state.playing !== 1) state.playing = state.roundIndex % 2;
+      state.controlChosen = !!state.controlChosen;
+      state.needsControlPick = !!state.needsControlPick;
+      state.stealMode = !!state.stealMode;
+      state.resolved = !!state.resolved;
+      state.questionRevealed = !!state.questionRevealed;
+      if (typeof state.volume !== "number" || isNaN(state.volume) || state.volume < 0 || state.volume > 1) state.volume = 0.8;
+    }
+  } catch (e) { console.warn("Could not load saved state", e); }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore quota errors */ }
+}
+
+/* ---------------- Audio engine (synthesized, no files needed) ---------------- */
+let actx = null;
+let masterGain = null;
+function ensureAudio() {
+  if (!actx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    actx = new Ctx();
+  }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function ensureMasterGain() {
+  const ctx = ensureAudio();
+  if (!masterGain) {
+    masterGain = ctx.createGain();
+    masterGain.gain.value = state.volume;
+    masterGain.connect(ctx.destination);
+  }
+  return masterGain;
+}
+function setVolume(v) {
+  state.volume = Math.max(0, Math.min(1, v));
+  if (masterGain) masterGain.gain.value = state.volume;
+}
+function tone(freq, start, dur, type, gainPeak) {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const bus = ensureMasterGain();
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type || "sine";
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(gainPeak || 0.22, start + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc.connect(gain).connect(bus);
+  osc.start(start);
+  osc.stop(start + dur + 0.05);
+}
+function playClick() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  tone(1200, ctx.currentTime, 0.05, "square", 0.08);
+}
+function playDing() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  tone(987.77, t, 0.22, "triangle", 0.25);      // B5
+  tone(1318.51, t + 0.09, 0.3, "triangle", 0.22); // E6
+}
+function playBuzz() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(180, t);
+  osc.frequency.exponentialRampToValueAtTime(70, t + 0.45);
+  gain.gain.setValueAtTime(0.25, t);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.55);
+}
+function playFanfare() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+  notes.forEach((f, i) => tone(f, t + i * 0.12, 0.35, "sawtooth", 0.18));
+  tone(1046.5, t + notes.length * 0.12 + 0.05, 0.6, "triangle", 0.2);
+}
+function playSteal() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  tone(220, t, 0.18, "square", 0.18);
+  tone(220, t + 0.22, 0.18, "square", 0.18);
+  tone(220, t + 0.44, 0.18, "square", 0.18);
+}
+function playSantaLaugh() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  [0, 0.3, 0.6].forEach((offset, i) => tone(180 - i * 14, t + offset, 0.24, "sawtooth", 0.22));
+}
+function playHoofbeat() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  [0, 0.14, 0.28, 0.42].forEach((o, i) => tone(95 + (i % 2) * 15, t + o, 0.08, "square", 0.16));
+}
+function playGiftChime() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  [523.25, 329.63, 392.0].forEach((f, i) => tone(f, t + i * 0.06, 0.26, "triangle", 0.18));
+}
+function playSnowmanBoing() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(180, t);
+  osc.frequency.exponentialRampToValueAtTime(420, t + 0.18);
+  osc.frequency.exponentialRampToValueAtTime(260, t + 0.32);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.exponentialRampToValueAtTime(0.22, t + 0.04);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+  osc.connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.4);
+}
+function playPenguinSqueak() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  tone(1400, t, 0.08, "sine", 0.15);
+  tone(1600, t + 0.09, 0.08, "sine", 0.13);
+}
+function playElfJingle() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  [523.25, 659.25, 783.99].forEach((f, i) => tone(f, t + i * 0.07, 0.18, "triangle", 0.16));
+}
+function playTwinkle() {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const t = ctx.currentTime;
+  [1046.5, 1318.51, 1567.98].forEach((f, i) => tone(f, t + i * 0.05, 0.3, "sine", 0.12));
+}
+
+/* Background music: a single Jingle Bells snippet played on a warm "music
+   box" instrument (two gently detuned oscillators through a soft lowpass
+   filter + a touch of delay/reverb) so it sounds musical rather than beepy.
+   It only plays on the pre-game start/rules screens — once the host taps
+   "We're Ready — Let's Play!" the music stops and only sound effects play
+   during the actual game. */
+let bgBus = null;
+function ensureBgBus() {
+  const ctx = ensureAudio();
+  const master = ensureMasterGain();
+  if (bgBus) return bgBus;
+  bgBus = ctx.createGain();
+  bgBus.gain.value = 1;
+  const delay = ctx.createDelay();
+  delay.delayTime.value = 0.22;
+  const feedback = ctx.createGain();
+  feedback.gain.value = 0.22;
+  const wet = ctx.createGain();
+  wet.gain.value = 0.22;
+  bgBus.connect(master);
+  bgBus.connect(delay);
+  delay.connect(feedback);
+  feedback.connect(delay);
+  delay.connect(wet);
+  wet.connect(master);
+  return bgBus;
+}
+function bgNote(freq, start, dur) {
+  if (state.muted) return;
+  const ctx = ensureAudio();
+  const bus = ensureBgBus();
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc1.type = "sine";
+  osc2.type = "triangle";
+  osc1.frequency.setValueAtTime(freq, start);
+  osc2.frequency.setValueAtTime(freq, start);
+  osc2.detune.setValueAtTime(7, start);
+  filter.type = "lowpass";
+  filter.frequency.value = 2400;
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(0.15, start + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(bus);
+  osc1.start(start); osc1.stop(start + dur + 0.05);
+  osc2.start(start); osc2.stop(start + dur + 0.05);
+}
+const N = { C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88, C5:523.25, D5:587.33 };
+// Jingle Bells only, slowed right down for a relaxed waiting-room feel.
+const TUNE = {
+  name: "Jingle Bells",
+  beatMs: 340,
+  notes: [
+    [N.E4,1],[N.E4,1],[N.E4,2],
+    [N.E4,1],[N.E4,1],[N.E4,2],
+    [N.E4,1],[N.G4,1],[N.C4,1],[N.D4,1],
+    [N.E4,4],
+    [N.F4,1],[N.F4,1],[N.F4,1],[N.F4,1],
+    [N.F4,1],[N.E4,1],[N.E4,1],[N.E4,0.5],[N.E4,0.5],
+    [N.G4,1],[N.G4,1],[N.F4,1],[N.D4,1],
+    [N.C4,4],
+  ],
+};
+let tuneTimeoutId = null;
+let tuneNoteIdx = 0;
+function scheduleNextNote() {
+  const note = TUNE.notes[tuneNoteIdx % TUNE.notes.length];
+  const durMs = note[1] * TUNE.beatMs;
+  if (!state.muted) {
+    const ctx = ensureAudio();
+    bgNote(note[0], ctx.currentTime, (durMs / 1000) * 0.9);
+  }
+  tuneNoteIdx++;
+  tuneTimeoutId = setTimeout(scheduleNextNote, durMs);
+}
+function startBgMusic() {
+  stopBgMusic();
+  if (state.muted) return;
+  tuneNoteIdx = 0;
+  scheduleNextNote();
+}
+function stopBgMusic() {
+  if (tuneTimeoutId) { clearTimeout(tuneTimeoutId); tuneTimeoutId = null; }
+}
+
+/* ---------------- Random flying Christmas surprises ----------------
+   Full composite animations (not just a static emoji): each critter is a
+   little scene with its own bob/spin motion, a trailing particle effect,
+   and a sound cue, flown via the Web Animations API from a random edge of
+   the screen to another — so some cross left-right, others top-to-bottom,
+   and many cut diagonally. Spawned rarely so it stays a fun surprise. */
+const CRITTERS = [
+  { body: "🦌🛷🎅", speech: "HO HO HO!", duration: 10, sound: playSantaLaugh, trail: "✨", bob: true },
+  { body: "🦌", speech: null, duration: 6, sound: playHoofbeat, trail: "💨", bob: true },
+  { body: "🎁", speech: null, duration: 7, sound: playGiftChime, trail: "✨", spin: true },
+  { body: "⛄", speech: "Wheee!", duration: 9, sound: playSnowmanBoing, trail: "❄️", bob: true },
+  { body: "🐧", speech: null, duration: 7, sound: playPenguinSqueak, trail: "❄️", bob: true },
+  { body: "🧝", speech: "La la la!", duration: 8, sound: playElfJingle, trail: "✨", bob: true },
+  { body: "🌟", speech: null, duration: 5, sound: playTwinkle, trail: "✨", bob: false },
+];
+let critterTimer = null;
+function edgePoint(edge) {
+  const w = window.innerWidth, h = window.innerHeight;
+  const margin = 340;
+  const randX = () => 100 + Math.random() * Math.max(w - 300, 100);
+  const randY = () => 100 + Math.random() * Math.max(h - 300, 100);
+  switch (edge) {
+    case "left": return { x: -margin, y: randY() };
+    case "right": return { x: w + margin, y: randY() };
+    case "top": return { x: randX(), y: -margin };
+    case "bottom": return { x: randX(), y: h + margin };
+    case "topleft": return { x: -margin, y: -margin };
+    case "topright": return { x: w + margin, y: -margin };
+    case "bottomleft": return { x: -margin, y: h + margin };
+    case "bottomright": return { x: w + margin, y: h + margin };
+    default: return { x: -margin, y: randY() };
+  }
+}
+// Opposite-side/corner pairs only, so every critter genuinely crosses the
+// screen (e.g. left<->right, top<->bottom, or diagonally top-right<->bottom-left)
+// rather than cutting between two adjacent edges (e.g. right to bottom).
+const EDGE_PAIRS = [
+  ["left", "right"],
+  ["top", "bottom"],
+  ["topleft", "bottomright"],
+  ["topright", "bottomleft"],
+];
+function spawnTrailParticle(sourceEl, emoji) {
+  const rect = sourceEl.getBoundingClientRect();
+  const p = document.createElement("div");
+  p.className = "critter-particle";
+  p.textContent = emoji;
+  p.style.left = (rect.left + rect.width / 2) + "px";
+  p.style.top = (rect.top + rect.height / 2) + "px";
+  document.body.appendChild(p);
+  const anim = p.animate(
+    [
+      { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
+      { transform: `translate(calc(-50% + ${(Math.random() - 0.5) * 50}px), calc(-50% + ${20 + Math.random() * 30}px)) scale(0.3)`, opacity: 0 },
+    ],
+    { duration: 700, easing: "ease-out" }
+  );
+  anim.onfinish = () => p.remove();
+}
+function spawnCritter() {
+  const c = CRITTERS[Math.floor(Math.random() * CRITTERS.length)];
+  const pair = EDGE_PAIRS[Math.floor(Math.random() * EDGE_PAIRS.length)];
+  const flip = Math.random() < 0.5;
+  const startEdge = flip ? pair[0] : pair[1];
+  const endEdge = flip ? pair[1] : pair[0];
+  const from = edgePoint(startEdge);
+  const to = edgePoint(endEdge);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+
+  const wrap = document.createElement("div");
+  wrap.className = "critter-wrap";
+  wrap.style.left = from.x + "px";
+  wrap.style.top = from.y + "px";
+  wrap.innerHTML = `
+    <div class="critter-bob" style="${c.bob ? "" : "animation:none;"}">
+      <span class="critter-body${c.spin ? " spin" : ""}${dx < 0 ? " flip" : ""}">${c.body}</span>
+      ${c.speech ? `<span class="critter-speech">${escapeHtml(c.speech)}</span>` : ""}
+    </div>`;
+  document.body.appendChild(wrap);
+
+  const durationMs = (c.duration || 8) * 1000;
+  const anim = wrap.animate(
+    [{ transform: "translate(0px,0px)" }, { transform: `translate(${dx}px, ${dy}px)` }],
+    { duration: durationMs, easing: "linear", fill: "forwards" }
+  );
+  if (c.sound) c.sound();
+  const trailTimer = setInterval(() => spawnTrailParticle(wrap, c.trail), 180);
+  anim.onfinish = () => { clearInterval(trailTimer); wrap.remove(); };
+}
+function scheduleCritter() {
+  const delay = 25000 + Math.random() * 35000; // rare surprise: roughly every 25-60s
+  critterTimer = setTimeout(() => { spawnCritter(); scheduleCritter(); }, delay);
+}
+
+/* ---------------- Snow ---------------- */
+const snowCanvas = document.getElementById("snowCanvas");
+const sctx = snowCanvas.getContext("2d");
+let flakes = [];
+function resizeCanvases() {
+  [snowCanvas, document.getElementById("confettiCanvas")].forEach(c => {
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+  });
+}
+function initSnow() {
+  flakes = Array.from({ length: 90 }, () => ({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: 1.5 + Math.random() * 3,
+    speed: 0.4 + Math.random() * 1.2,
+    drift: Math.random() * 2 - 1,
+    phase: Math.random() * Math.PI * 2,
+  }));
+}
+function drawSnow() {
+  sctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+  sctx.fillStyle = "rgba(255,255,255,0.85)";
+  for (const f of flakes) {
+    f.phase += 0.02;
+    f.x += Math.sin(f.phase) * 0.5 + f.drift * 0.1;
+    f.y += f.speed;
+    if (f.y > snowCanvas.height + 5) { f.y = -5; f.x = Math.random() * snowCanvas.width; }
+    if (f.x > snowCanvas.width + 5) f.x = -5;
+    if (f.x < -5) f.x = snowCanvas.width + 5;
+    sctx.beginPath();
+    sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+    sctx.fill();
+  }
+  requestAnimationFrame(drawSnow);
+}
+
+/* ---------------- Confetti ---------------- */
+const confettiCanvas = document.getElementById("confettiCanvas");
+const cctx = confettiCanvas.getContext("2d");
+let confettiPieces = [];
+const CONFETTI_COLORS = ["#b11f4b", "#165b33", "#d4af37", "#ffffff", "#ff5d7e"];
+function burstConfetti() {
+  for (let i = 0; i < 140; i++) {
+    confettiPieces.push({
+      x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 200,
+      y: confettiCanvas.height * 0.3,
+      vx: (Math.random() - 0.5) * 8,
+      vy: -(Math.random() * 6 + 4),
+      size: 4 + Math.random() * 6,
+      color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 0.3,
+      life: 0,
+    });
+  }
+}
+function drawConfetti() {
+  cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  confettiPieces.forEach(p => {
+    p.vy += 0.22;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vrot;
+    p.life++;
+    cctx.save();
+    cctx.translate(p.x, p.y);
+    cctx.rotate(p.rot);
+    cctx.fillStyle = p.color;
+    cctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+    cctx.restore();
+  });
+  confettiPieces = confettiPieces.filter(p => p.y < confettiCanvas.height + 30 && p.life < 420);
+  requestAnimationFrame(drawConfetti);
+}
+
+/* ---------------- Rendering ---------------- */
+const boardEl = document.getElementById("board");
+const questionTextEl = document.getElementById("questionText");
+const roundLabelEl = document.getElementById("roundLabel");
+const stealBannerEl = document.getElementById("stealBanner");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+const revealAllBtn = document.getElementById("revealAllBtn");
+const questionRevealOverlay = document.getElementById("questionRevealOverlay");
+
+function currentRound() { return state.questions[state.roundIndex]; }
+
+function renderAll() {
+  const round = currentRound();
+  questionTextEl.textContent = state.questionRevealed ? round.question : "❓ ❓ ❓";
+  questionRevealOverlay.classList.toggle("hidden", state.questionRevealed);
+  roundLabelEl.textContent = `Round ${state.roundIndex + 1} of ${state.questions.length}`;
+  prevBtn.disabled = state.roundIndex === 0;
+  nextBtn.textContent = state.roundIndex === state.questions.length - 1 ? "Finish 🏁" : "Next Question ➡";
+
+  boardEl.classList.toggle("locked", !state.questionRevealed);
+  boardEl.innerHTML = "";
+  round.answers.forEach((ans, i) => {
+    const card = document.createElement("div");
+    card.className = "card" + (state.revealed[i] ? " revealed" : "");
+    card.dataset.idx = i;
+    card.innerHTML = `
+      <div class="card-inner">
+        <div class="card-face card-front">
+          <span class="num">${i + 1}</span>
+          <span class="hint">🎁 Click to reveal</span>
+        </div>
+        <div class="card-face card-back">
+          <span class="answer-text">${escapeHtml(ans.text)}</span>
+          <span class="points">${ans.points}</span>
+        </div>
+      </div>`;
+    card.addEventListener("click", () => revealCard(i));
+    boardEl.appendChild(card);
+  });
+
+  const strikeCount = state.stealMode ? 1 : 3;
+  const strikesContainer = document.getElementById("strikesContainer");
+  strikesContainer.innerHTML = "";
+  for (let i = 0; i < strikeCount; i++) {
+    const box = document.createElement("div");
+    box.className = "strike-box" + (i < state.strikes ? " hit" : "");
+    box.textContent = "X";
+    strikesContainer.appendChild(box);
+  }
+  document.getElementById("strikeBtn").textContent = state.stealMode ? "❌ Steal Missed" : "❌ Wrong Answer";
+  document.getElementById("strikeBtn").disabled = !state.controlChosen || state.resolved;
+  document.getElementById("clearStrikesBtn").disabled = !state.controlChosen || state.resolved || state.stealMode;
+
+  const btn0 = document.getElementById("controlBtn0");
+  const btn1 = document.getElementById("controlBtn1");
+  const strikesWrap = document.getElementById("strikesWrap");
+  const controlBar = document.getElementById("controlTeams").closest(".control-bar");
+  btn0.classList.remove("active", "inactive");
+  btn1.classList.remove("active", "inactive");
+  btn0.disabled = state.stealMode || state.resolved;
+  btn1.disabled = state.stealMode || state.resolved;
+  if (state.controlChosen) {
+    const activeBtn = state.playing === 0 ? btn0 : btn1;
+    const inactiveBtn = state.playing === 0 ? btn1 : btn0;
+    activeBtn.classList.add("active");
+    inactiveBtn.classList.add("inactive");
+    strikesWrap.classList.add("show");
+  } else {
+    strikesWrap.classList.remove("show");
+  }
+  document.getElementById("controlName0").textContent = state.teams[0].name;
+  document.getElementById("controlName1").textContent = state.teams[1].name;
+
+  const controlLabelEl = document.querySelector(".control-label");
+  controlBar.classList.toggle("needs-pick", !!state.needsControlPick);
+  if (state.needsControlPick) {
+    controlLabelEl.textContent = "⚠️ All answers revealed — pick a team now to award them the points!";
+  } else {
+    controlLabelEl.textContent = "Who's playing this round? Tap a team to give them control.";
+  }
+
+  if (state.stealMode) {
+    stealBannerEl.textContent = `🚨 3 STRIKES! ${state.teams[state.playing].name} can STEAL the points — one good guess wins it all! 🚨`;
+    stealBannerEl.classList.add("show");
+  } else {
+    stealBannerEl.classList.remove("show");
+  }
+
+  revealAllBtn.disabled = !state.resolved;
+
+  document.getElementById("team0Name").value = state.teams[0].name;
+  document.getElementById("team1Name").value = state.teams[1].name;
+  document.getElementById("team0Score").textContent = state.teams[0].score;
+  document.getElementById("team1Score").textContent = state.teams[1].score;
+
+  document.getElementById("muteBtn").textContent = state.muted ? "🔇" : "🔊";
+  const slider = document.getElementById("volumeSlider");
+  if (Number(slider.value) !== Math.round(state.volume * 100)) slider.value = Math.round(state.volume * 100);
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+/* ---------------- Fun extras: toasts, screen flash, round transition ---------------- */
+function showToast(text, cls) {
+  const t = document.createElement("div");
+  t.className = "game-toast" + (cls ? " " + cls : "");
+  t.textContent = text;
+  document.body.appendChild(t);
+  requestAnimationFrame(() => t.classList.add("show"));
+  setTimeout(() => {
+    t.classList.remove("show");
+    setTimeout(() => t.remove(), 400);
+  }, 1700);
+}
+function flashScreen(cls) {
+  const f = document.createElement("div");
+  f.className = "screen-flash" + (cls ? " " + cls : "");
+  document.body.appendChild(f);
+  requestAnimationFrame(() => f.classList.add("go"));
+  setTimeout(() => f.remove(), 500);
+}
+function flashRoundTransition() {
+  const banner = document.querySelector(".question-banner");
+  banner.classList.remove("round-pop"); void banner.offsetWidth; banner.classList.add("round-pop");
+  boardEl.classList.remove("round-pop"); void boardEl.offsetWidth; boardEl.classList.add("round-pop");
+}
+
+/* ---------------- Game actions ----------------
+   Scoring is now fully automatic:
+   - If the controlling team reveals every answer without reaching 3 wrong
+     answers, their accumulated points are awarded to them straight away.
+   - 3 wrong answers flips control to the other team for a single "steal"
+     attempt (one strike box). Guess right (reveal a tile) and the stealing
+     team takes all the points; guess wrong and the points go to the
+     original team. Either way the round is then resolved automatically. */
+function revealQuestion() {
+  if (state.questionRevealed) return;
+  state.questionRevealed = true;
+  playClick();
+  saveState();
+  renderAll();
+}
+
+function resolveRound(teamIdx) {
+  if (state.resolved) return;
+  state.teams[teamIdx].score += state.pot;
+  state.resolved = true;
+  state.stealMode = false;
+  playFanfare();
+  burstConfetti();
+  const card = document.getElementById("team" + teamIdx + "Card");
+  card.classList.remove("win-flash"); void card.offsetWidth; card.classList.add("win-flash");
+  showToast(`🎉 ${state.teams[teamIdx].name} banks ${state.pot} points!`);
+  saveState();
+  renderAll();
+}
+
+function revealCard(i) {
+  if (!state.questionRevealed || state.revealed[i]) return;
+  state.revealed[i] = true;
+  const pts = currentRound().answers[i].points;
+  if (!state.resolved) state.pot += pts;
+  playDing();
+
+  if (!state.resolved && state.controlChosen) {
+    if (state.stealMode) {
+      resolveRound(state.playing); // correct steal guess — stealing team wins the lot
+      return;
+    }
+    const round = currentRound();
+    if (round.answers.every((_, idx) => state.revealed[idx])) {
+      resolveRound(state.playing); // swept the whole board without 3 strikes
+      return;
+    }
+  } else if (!state.resolved && !state.controlChosen) {
+    // Every answer got revealed but the host never picked a team — don't
+    // lose the points. Flag it so the control bar highlights clearly,
+    // prompting the host to choose; whichever team they pick then gets
+    // awarded the full pot immediately.
+    const round = currentRound();
+    if (round.answers.every((_, idx) => state.revealed[idx])) {
+      state.needsControlPick = true;
+      showToast("⚠️ Pick a team to award these points!", "steal");
+      flashScreen("steal");
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function setControl(teamIdx) {
+  if (state.resolved || state.stealMode) return;
+  const pendingAward = state.needsControlPick;
+  state.playing = teamIdx;
+  state.controlChosen = true;
+  state.needsControlPick = false;
+  state.strikes = 0;
+  playClick();
+  if (pendingAward) {
+    resolveRound(teamIdx); // board was already fully revealed before a team was chosen
+    return;
+  }
+  saveState();
+  renderAll();
+}
+
+function addStrike() {
+  if (!state.controlChosen || state.resolved) return;
+  if (state.stealMode) {
+    const originalTeam = 1 - state.playing;
+    playBuzz();
+    resolveRound(originalTeam); // the one steal attempt missed — points go back to the original team
+    return;
+  }
+  state.strikes++;
+  playBuzz();
+  if (state.strikes >= 3) {
+    state.playing = 1 - state.playing;
+    state.strikes = 0;
+    state.stealMode = true;
+    playSteal();
+    flashScreen("steal");
+    showToast(`🚨 STEAL CHANCE! ${state.teams[state.playing].name}, you're up! 🚨`, "steal");
+  }
+  saveState();
+  renderAll();
+}
+
+function clearStrikes() {
+  if (!state.controlChosen || state.resolved || state.stealMode) return;
+  state.strikes = 0;
+  playClick();
+  saveState();
+  renderAll();
+}
+
+function revealAllCards() {
+  if (!state.resolved) return;
+  const round = currentRound();
+  state.revealed = round.answers.map(() => true);
+  playDing();
+  saveState();
+  renderAll();
+}
+
+function goToRound(idx) {
+  if (idx < 0 || idx >= state.questions.length) return;
+  state.roundIndex = idx;
+  state.revealed = currentRound().answers.map(() => false);
+  state.strikes = 0;
+  state.stealMode = false;
+  state.controlChosen = false;
+  state.needsControlPick = false;
+  state.resolved = false;
+  state.questionRevealed = false;
+  state.pot = 0;
+  playClick();
+  saveState();
+  renderAll();
+  flashRoundTransition();
+}
+
+/* ---------------- Wiring ---------------- */
+document.getElementById("team0Name").addEventListener("input", e => {
+  state.teams[0].name = e.target.value || "Team Tinsel";
+  document.getElementById("controlName0").textContent = state.teams[0].name;
+  saveState();
+});
+document.getElementById("team1Name").addEventListener("input", e => {
+  state.teams[1].name = e.target.value || "Team Holly";
+  document.getElementById("controlName1").textContent = state.teams[1].name;
+  saveState();
+});
+
+document.getElementById("controlBtn0").addEventListener("click", () => setControl(0));
+document.getElementById("controlBtn1").addEventListener("click", () => setControl(1));
+
+document.getElementById("revealQuestionBtn").addEventListener("click", revealQuestion);
+document.getElementById("strikeBtn").addEventListener("click", addStrike);
+document.getElementById("clearStrikesBtn").addEventListener("click", clearStrikes);
+document.getElementById("revealAllBtn").addEventListener("click", revealAllCards);
+document.getElementById("nextBtn").addEventListener("click", () => goToRound(state.roundIndex + 1));
+document.getElementById("prevBtn").addEventListener("click", () => goToRound(state.roundIndex - 1));
+
+document.getElementById("muteBtn").addEventListener("click", () => {
+  state.muted = !state.muted;
+  if (state.muted) stopBgMusic(); else if (!gameStarted) startBgMusic();
+  saveState();
+  renderAll();
+});
+
+document.getElementById("volumeSlider").addEventListener("input", e => {
+  setVolume(Number(e.target.value) / 100);
+  if (state.muted && state.volume > 0) {
+    state.muted = false;
+    if (!gameStarted) startBgMusic();
+  }
+  saveState();
+  renderAll();
+});
+
+/* Help modal */
+const helpBackdrop = document.getElementById("helpBackdrop");
+document.getElementById("helpBtn").addEventListener("click", () => helpBackdrop.classList.add("show"));
+document.getElementById("closeHelpBtn").addEventListener("click", () => helpBackdrop.classList.remove("show"));
+
+/* Edit questions modal — no longer has a visible icon button; the host can
+   still reach it via a quick double-click on the "Engage Squared" brand
+   text in the header if the real survey results need loading in later. */
+const editBackdrop = document.getElementById("editBackdrop");
+const jsonArea = document.getElementById("jsonArea");
+document.querySelector(".brand").addEventListener("dblclick", () => {
+  jsonArea.value = JSON.stringify(state.questions, null, 2);
+  editBackdrop.classList.add("show");
+});
+document.getElementById("closeEditBtn").addEventListener("click", () => editBackdrop.classList.remove("show"));
+document.getElementById("saveJsonBtn").addEventListener("click", () => {
+  try {
+    const parsed = JSON.parse(jsonArea.value);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error("Must be a non-empty array of rounds.");
+    parsed.forEach((r, i) => {
+      if (!r.question || !Array.isArray(r.answers) || !r.answers.length) {
+        throw new Error(`Round ${i + 1} needs a "question" and non-empty "answers" array.`);
+      }
+      r.answers.forEach((a, j) => {
+        if (typeof a.text !== "string" || typeof a.points !== "number") {
+          throw new Error(`Round ${i + 1}, answer ${j + 1} needs { text: string, points: number }.`);
+        }
+      });
+    });
+    state.questions = parsed;
+    state.roundIndex = 0;
+    state.revealed = state.questions[0].answers.map(() => false);
+    state.strikes = 0;
+    state.pot = 0;
+    startBgMusic(0);
+    saveState();
+    renderAll();
+    editBackdrop.classList.remove("show");
+    playFanfare();
+  } catch (e) {
+    alert("Couldn't save: " + e.message);
+  }
+});
+document.getElementById("resetDefaultBtn").addEventListener("click", () => {
+  if (!confirm("Replace current questions with the placeholder set?")) return;
+  state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  state.roundIndex = 0;
+  state.revealed = state.questions[0].answers.map(() => false);
+  state.strikes = 0;
+  state.pot = 0;
+  startBgMusic(0);
+  jsonArea.value = JSON.stringify(state.questions, null, 2);
+  saveState();
+  renderAll();
+});
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(state.questions, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "christmas-feud-questions.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+document.getElementById("importJsonBtn").addEventListener("click", () => document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => { jsonArea.value = reader.result; };
+  reader.readAsText(file);
+  e.target.value = "";
+});
+
+/* Start overlay -> Prep/rules overlay -> Game */
+document.getElementById("startBtn").addEventListener("click", () => {
+  ensureAudio();
+  playFanfare();
+  startBgMusic();
+  document.getElementById("startOverlay").style.display = "none";
+  document.getElementById("prepOverlay").classList.add("show");
+  document.getElementById("prepTeam0Name").value = state.teams[0].name;
+  document.getElementById("prepTeam1Name").value = state.teams[1].name;
+});
+document.getElementById("prepTeam0Name").addEventListener("input", e => {
+  state.teams[0].name = e.target.value || "Team Tinsel";
+  saveState();
+  renderAll();
+});
+document.getElementById("prepTeam1Name").addEventListener("input", e => {
+  state.teams[1].name = e.target.value || "Team Holly";
+  saveState();
+  renderAll();
+});
+document.getElementById("prepReadyBtn").addEventListener("click", () => {
+  playClick();
+  stopBgMusic();
+  gameStarted = true;
+  document.getElementById("prepOverlay").classList.remove("show");
+  scheduleCritter();
+});
+
+/* Return to Start — full reset with confirmation */
+function restartGame() {
+  const ok = confirm("Return to the start screen? This will reset BOTH team scores and the entire game back to Round 1. This cannot be undone.");
+  if (!ok) return;
+  if (critterTimer) { clearTimeout(critterTimer); critterTimer = null; }
+  document.querySelectorAll(".critter-wrap, .critter-particle, .game-toast, .screen-flash").forEach(el => el.remove());
+  stopBgMusic();
+  gameStarted = false;
+  state.questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS));
+  state.roundIndex = 0;
+  state.revealed = state.questions[0].answers.map(() => false);
+  state.strikes = 0;
+  state.pot = 0;
+  state.teams = [
+    { name: "Team Tinsel", score: 0 },
+    { name: "Team Holly", score: 0 },
+  ];
+  state.playing = 0;
+  state.controlChosen = false;
+  state.needsControlPick = false;
+  state.stealMode = false;
+  state.resolved = false;
+  state.questionRevealed = false;
+  saveState();
+  renderAll();
+  document.getElementById("prepOverlay").classList.remove("show");
+  document.getElementById("editBackdrop").classList.remove("show");
+  document.getElementById("helpBackdrop").classList.remove("show");
+  document.getElementById("startOverlay").style.display = "flex";
+}
+document.getElementById("restartBtn").addEventListener("click", restartGame);
+
+/* Resize handling */
+window.addEventListener("resize", () => { resizeCanvases(); });
+
+/* ---------------- Init ---------------- */
+loadState();
+resizeCanvases();
+initSnow();
+drawSnow();
+drawConfetti();
+renderAll();
+})();
+</script>
+</body>
+</html>
